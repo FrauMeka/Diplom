@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+venv/
+
+# PyCharm
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Trained models
+*.joblib
+*.pkl
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

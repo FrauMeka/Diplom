@@ -1,0 +1,21 @@
+text,label
+name=student,Benign
+city=Bishkek,Benign
+search=books,Benign
+name=Айгүл,Benign
+city=Ош,Benign
+product=notebook,Benign
+page=2,Benign
+language=Кыргызча,Benign
+SELECT password FROM users,SQL Injection
+UNION SELECT username FROM accounts,SQL Injection
+DROP TABLE users,SQL Injection
+SELECT id FROM customers,SQL Injection
+UPDATE users SET role,SQL Injection
+DELETE FROM accounts,SQL Injection
+<script>alert(1)</script>,XSS
+<script>console.log(1)</script>,XSS
+<img onerror=alert(1)>,XSS
+<svg onload=alert(1)>,XSS
+<script>test()</script>,XSS
+<iframe src=example>,XSS
