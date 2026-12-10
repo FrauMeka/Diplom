@@ -1,0 +1,34 @@
+Training samples: 21481
+Validation samples: 4603
+
+Training balanced model...
+Training time: 2.98 seconds
+
+--- BALANCED MODEL RESULTS ---
+Accuracy: 0.9991
+Macro F1: 0.9974
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      Benign     0.9986    1.0000    0.9993      2895
+        SQLi     1.0000    0.9982    0.9991      1628
+         XSS     1.0000    0.9875    0.9937        80
+
+    accuracy                         0.9991      4603
+   macro avg     0.9995    0.9952    0.9974      4603
+weighted avg     0.9991    0.9991    0.9991      4603
+
+
+Confusion Matrix:
+        Benign  SQLi  XSS
+Benign    2895     0    0
+SQLi         3  1625    0
+XSS          1     0   79
+
+False Positive Rate: 0.0000%
+False Negative Rate: 0.2342%
+Total prediction time: 0.4419 s
+Average batch prediction time: 0.0960 ms/sample
+
+Model saved to: /Users/meka/Downloads/mekapro-waf/models/balanced.joblib
