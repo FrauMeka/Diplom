@@ -24,3 +24,6 @@ __pycache__/
 
 # Logs
 *.log
+# External and processed datasets
+data/raw/
+data/processed/
