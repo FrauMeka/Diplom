@@ -1,15 +1,26 @@
+
 from pathlib import Path
 import joblib
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def main():
-    model = joblib.load(ROOT / 'models' / 'demo.joblib')
-    while True:
-        text = input('Request text (empty to exit): ')
-        if not text:
-            break
-        print('Predicted class:', model.predict([text])[0])
+# Load trained SVM model
+model = joblib.load(ROOT / "models" / "svm.joblib")
 
-if __name__ == '__main__':
-    main()
+print("MekaWAF - ML Prototype")
+print("Press Enter to exit.")
+
+while True:
+    text = input("\nEnter text: ")
+
+    if not text.strip():
+        break
+
+    prediction = model.predict([text])[0]
+
+    print("Prediction:", prediction)
+
+    if prediction == "Benign":
+        print("Proposed decision: ALLOW")
+    else:
+        print("Proposed decision: BLOCK")

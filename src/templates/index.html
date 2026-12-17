@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>MekaWAF | Security Dashboard</title>
+
+    <style>
+        /* Main colors and layout */
+        :root {
+            --background: #0b1120;
+            --sidebar: #111827;
+            --card: #162033;
+            --border: #263449;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --blue: #38bdf8;
+            --green: #34d399;
+            --red: #fb7185;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            padding: 28px 20px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            color: var(--blue);
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .menu-title {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin: 40px 0 16px;
+        }
+
+        nav a {
+            display: block;
+            padding: 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            background: #1e293b;
+            color: var(--blue);
+        }
+
+        .model-info {
+            margin-top: 40px;
+            padding: 18px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .model-info h3 {
+            font-size: 15px;
+            margin: 10px 0;
+        }
+
+        .accuracy {
+            color: var(--blue);
+            font-size: 30px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        /* Main dashboard */
+        main {
+            margin-left: 240px;
+            padding: 36px;
+            width: calc(100% - 240px);
+            max-width: 1500px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 0 0 10px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin: 0 0 10px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .online {
+            color: var(--green);
+            background: #34d39915;
+            border: 1px solid #34d39935;
+            border-radius: 20px;
+            padding: 9px 16px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat, .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 14px 0;
+        }
+
+        .blue {
+            color: var(--blue);
+        }
+
+        .green {
+            color: var(--green);
+        }
+
+        .red {
+            color: var(--red);
+        }
+
+        .card {
+            margin-bottom: 24px;
+        }
+
+        /* Request analyzer */
+        label {
+            display: block;
+            margin: 22px 0 10px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        select, textarea {
+            width: 100%;
+            background: var(--background);
+            color: var(--text);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: monospace;
+        }
+
+        select:focus, textarea:focus {
+            outline: 2px solid var(--blue);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(
+                135deg, #0284c7, #2563eb
+            );
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            filter: brightness(1.2);
+        }
+
+        /* Detection result */
+        .result {
+            border-left: 4px solid;
+        }
+
+        .result.ALLOW {
+            border-left-color: var(--green);
+        }
+
+        .result.BLOCK {
+            border-left-color: var(--red);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .detail {
+            background: var(--background);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .detail strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        /* Request history */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:hover {
+            background: #ffffff04;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge.ALLOW {
+            color: var(--green);
+            background: #34d39915;
+        }
+
+        .badge.BLOCK {
+            color: var(--red);
+            background: #fb718515;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px;
+            line-height: 1.8;
+        }
+
+        /* Mobile layout */
+        @media (max-width: 800px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .model-info {
+                margin-top: 20px;
+            }
+
+            main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat {
+                padding: 12px;
+            }
+
+            .stat-number {
+                font-size: 26px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">&#x26E8; MekaWAF</div>
+
+        <p class="subtitle">
+            Web Application Firewall<br>
+            ML-Assisted Security
+        </p>
+
+        <div class="menu-title">WORKSPACE</div>
+
+        <nav>
+            <a href="#overview">&#9673; Overview</a>
+            <a href="#analyzer">&#9670; Request Analyzer</a>
+            <a href="#history">&#9776; Request History</a>
+        </nav>
+
+        <div class="model-info">
+            <span class="muted">ML ENGINE</span>
+
+            <h3>Linear SVM</h3>
+
+            <div class="accuracy">99.91%</div>
+
+            <p class="muted">Validation accuracy</p>
+
+            <hr style="border: 0;
+                       border-top: 1px solid #263449;">
+
+            <p class="muted">Macro F1: 99.74%</p>
+            <p class="muted">XSS Recall: 98.75%</p>
+            <p class="muted">
+                Preliminary validation results
+            </p>
+        </div>
+
+    </aside>
+
+    <main>
+
+        <!-- Dashboard header -->
+        <header class="header" id="overview">
+
+            <div>
+                <h1>Security Overview</h1>
+
+                <div class="muted">
+                    Analyze HTTP payloads and detect
+                    SQL injection and XSS attacks.
+                </div>
+            </div>
+
+            <div class="online">
+                &#9679; Prototype Online
+            </div>
+
+        </header>
+
+        <!-- Statistics from request history -->
+        <section class="stats">
+
+            <div class="stat">
+                <span class="muted">Recent Requests</span>
+
+                <div class="stat-number blue">
+                    {{ history | length }}
+                </div>
+
+                <span class="muted">Latest events</span>
+            </div>
+
+            <div class="stat">
+                <span class="muted">Allowed</span>
+
+                <div class="stat-number green">
+                    {{ history
+                       | selectattr("decision", "equalto", "ALLOW")
+                       | list | length }}
+                </div>
+
+                <span class="muted">Accepted requests</span>
+            </div>
+
+            <div class="stat">
+                <span class="muted">Blocked</span>
+
+                <div class="stat-number red">
+                    {{ history
+                       | selectattr("decision", "equalto", "BLOCK")
+                       | list | length }}
+                </div>
+
+                <span class="muted">Rejected requests</span>
+            </div>
+
+        </section>
+
+        <!-- Request form -->
+        <section class="card" id="analyzer">
+
+            <h2>Request Analyzer</h2>
+
+            <p class="muted">
+                Select a detection mode and submit
+                a test request to the firewall prototype.
+            </p>
+
+            <form action="/search" method="post">
+
+                <label for="mode">Detection Mode</label>
+
+                <select name="mode" id="mode">
+
+                    <option value="rules"
+                        {% if result and result.mode == "rules" %}
+                            selected
+                        {% endif %}>
+                        Rules Only
+                    </option>
+
+                    <option value="ml"
+                        {% if result and result.mode == "ml" %}
+                            selected
+                        {% endif %}>
+                        Machine Learning Only
+                    </option>
+
+                    <option value="hybrid"
+                        {% if not result or result.mode == "hybrid" %}
+                            selected
+                        {% endif %}>
+                        Hybrid - Rules + Machine Learning
+                    </option>
+
+                </select>
+
+                <label for="payload">Request Payload</label>
+
+                <textarea
+                    name="payload"
+                    id="payload"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Enter a test request..."
+                    required></textarea>
+
+                <button type="submit">
+                    &#9670; Analyze Request
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Detection result -->
+        {% if result %}
+
+        <section class="card result {{ result.decision }}">
+
+            {% if result.decision == "ALLOW" %}
+
+                <h2 class="green">
+                    &#10003; Request Allowed
+                </h2>
+
+            {% else %}
+
+                <h2 class="red">
+                    &#9888; Request Blocked
+                </h2>
+
+            {% endif %}
+
+            <p class="muted">{{ result.message }}</p>
+
+            <div class="result-grid">
+
+                <div class="detail">
+                    <span class="muted">HTTP Status</span>
+                    <strong>{{ result.status }}</strong>
+                </div>
+
+                <div class="detail">
+                    <span class="muted">Detection Mode</span>
+                    <strong>{{ result.mode }}</strong>
+                </div>
+
+                <div class="detail">
+                    <span class="muted">Rule Detection</span>
+                    <strong>{{ result.rules }}</strong>
+                </div>
+
+                <div class="detail">
+                    <span class="muted">ML Prediction</span>
+                    <strong>{{ result.ml }}</strong>
+                </div>
+
+                <div class="detail">
+                    <span class="muted">Detection Time</span>
+                    <strong>{{ result.latency }} ms</strong>
+                </div>
+
+                <div class="detail">
+                    <span class="muted">Final Decision</span>
+                    <strong>{{ result.decision }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        <!-- Request history -->
+        <section class="card" id="history">
+
+            <h2>Recent Activity</h2>
+
+            <p class="muted">
+                Latest 20 requests from the current session.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>TIME</th>
+                            <th>MODE</th>
+                            <th>RULES</th>
+                            <th>ML RESULT</th>
+                            <th>LATENCY</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for event in history %}
+
+                        <tr>
+                            <td>{{ event.time }}</td>
+                            <td>{{ event.mode }}</td>
+                            <td>{{ event.rules }}</td>
+                            <td>{{ event.ml }}</td>
+                            <td>{{ event.latency }} ms</td>
+
+                            <td>
+                                <span class="badge {{ event.decision }}">
+                                    {{ event.decision }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty">
+                                No requests yet.
+                                Submit a request to get started.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            MekaWAF &copy; 2026<br>
+            Ala-Too International University<br>
+            Educational Diploma Project
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
